@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stroganov Play N.N. — Магазин видеоигр</title>
+  <meta name="description" content="Купить игры для PS5, PS4, Xbox, Nintendo Switch. Большой выбор, низкие цены.">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0b0e17;
+      color: #f0f6fc;
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    img { max-width: 100%; height: auto; display: block; }
+    .hidden { display: none !important; }
+    
+    /* ===== LAYOUT ===== */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    
+    /* ===== PRELOADER ===== */
+    #preloader {
+      position: fixed; inset: 0; background: #0b0e17;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 9999; transition: opacity 0.5s, visibility 0.5s;
+    }
+    #preloader.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-spinner {
+      width: 60px; height: 60px; border-radius: 50%;
+      border: 4px solid rgba(88,166,255,0.2);
+      border-top-color: #58a6ff;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-text { margin-top: 20px; color: #8b949e; }
+    
+    /* ===== NEON BG ===== */
+    .neon-bg {
+      position: fixed; inset: 0; z-index: -1;
+      background: radial-gradient(ellipse at top, rgba(88,166,255,0.12), transparent 60%);
+      pointer-events: none;
+    }
+    
+    /* ===== TOP BAR ===== */
+    .top-bar {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(11,14,23,0.95);
+      border-bottom: 1px solid #30363d;
+      backdrop-filter: blur(10px);
+      height: 40px;
+    }
+    .top-bar .container {
+      display: flex; justify-content: space-between; align-items: center; height: 100%;
+    }
+    .top-links { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+    .top-links a {
+      display: flex; align-items: center; gap: 6px;
+      color: #8b949e; font-size: 0.9rem;
+    }
+    .top-links a:hover { color: #58a6ff; }
+    .btn-cabinet {
+      background: rgba(88,166,255,0.15); color: #58a6ff;
+      padding: 6px 14px; border-radius: 20px; font-weight: 600;
+    }
+    .top-socials { display: flex; gap: 12px; }
+    .top-socials a {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: #161b22; color: #8b949e;
+      transition: all 0.2s;
+    }
+    .top-socials a:hover { background: #58a6ff; color: #fff; transform: translateY(-2px); }
+    
+    /* ===== HEADER ===== */
+    .header {
+      position: sticky; top: 40px; z-index: 150;
+      background: rgba(22,27,34,0.95);
+      border-bottom: 1px solid #30363d;
+      backdrop-filter: blur(10px);
+      padding: 15px 0;
+    }
+    .header-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    
+    /* Logo */
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .logo img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(88,166,255,0.8));
+      border-radius: 8px;
+    }
+    .logo-text h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #58a6ff;
+      white-space: nowrap;
+      margin: 0;
+    }
+    .logo-subtitle {
+      font-size: 0.75rem;
+      color: #8b949e;
+      display: block;
+    }
+    
+    /* Contacts */
+    .header-contacts {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.9rem;
+      min-width: 220px;
+      flex-shrink: 0;
+    }
+    .header-contacts a {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #8b949e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 250px;
+    }
+    .header-contacts a:hover { color: #58a6ff; }
+    .working-hours {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #6e7681;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+    
+    /* Search */
+    .header-search {
+      position: relative;
+      max-width: 300px;
+      flex: 1;
+      min-width: 200px;
+    }
+    .search-wrapper {
+      display: flex;
+      align-items: center;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 4px 12px;
+    }
+    #search-input {
+      border: none;
+      background: none;
+      padding: 10px 8px;
+      color: #f0f6fc;
+      width: 100%;
+    }
+    #search-input::placeholder { color: #6e7681; }
+    #search-btn, #search-clear {
+      padding: 8px;
+      color: #8b949e;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    #search-btn:hover, #search-clear:hover { background: #1c2128; color: #58a6ff; }
+    .search-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      margin-top: 8px;
+      max-height: 400px;
+      overflow-y: auto;
+      z-index: 100;
+    }
+    .search-dropdown:empty { display: none; }
+    .search-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #30363d;
+      cursor: pointer;
+    }
+    .search-item:hover { background: #1c2128; }
+    .search-item-info { flex: 1; }
+    .search-item-title { font-weight: 600; font-size: 0.95rem; }
+    .search-item-meta { font-size: 0.8rem; color: #8b949e; }
+    .search-item-price { color: #238636; font-weight: 700; }
+    
+    /* Actions */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .auth-btn, .action-btn, .cart-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: #161b22;
+      color: #f0f6fc;
+      transition: all 0.2s;
+      font-weight: 500;
+      position: relative;
+    }
+    .auth-btn:hover, .action-btn:hover, .cart-btn:hover {
+      background: #1c2128;
+      box-shadow: 0 0 20px rgba(88,166,255,0.3);
+      transform: translateY(-2px);
+    }
+    .action-count, .cart-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 20px;
+      height: 20px;
+      background: #f85149;
+      color: #fff;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #161b22;
+      font-size: 1.2rem;
+    }
+    
+    /* ===== MENU ===== */
+    .main-menu {
+      position: sticky;
+      top: 120px;
+      z-index: 100;
+      background: rgba(22,27,34,0.98);
+      border-bottom: 1px solid #30363d;
+      backdrop-filter: blur(10px);
+      overflow-x: auto;
+    }
+    .menu-list {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 0;
+      min-width: max-content;
+      margin: 0 auto;
+    }
+    .menu-list a {
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #8b949e;
+      white-space: nowrap;
+    }
+    .menu-list a:hover, .menu-list a.active {
+      background: rgba(88,166,255,0.15);
+      color: #58a6ff;
+    }
+    .mobile-menu-close { display: none; }
+    
+    /* ===== HERO ===== */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, rgba(15,15,35,0.95), rgba(30,20,50,0.98));
+      padding: 60px 0 80px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(88,166,255,0.1), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    
+    /* Главный заголовок — ВИДИМЫЙ */
+    .hero-main-title {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 900;
+      margin: 0 0 25px;
+      color: #58a6ff;
+      text-shadow: 0 0 40px rgba(88,166,255,0.7);
+      animation: glow 2.5s ease-in-out infinite;
+      letter-spacing: -0.5px;
+    }
+    @keyframes glow {
+      0%, 100% { text-shadow: 0 0 20px rgba(88,166,255,0.5); }
+      50% { text-shadow: 0 0 50px rgba(163,113,247,0.9), 0 0 80px rgba(88,166,255,0.6); }
+    }
+    
+    .hero-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      background: #ff006e;
+      color: #fff;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.85; } }
+    
+    .hero h2 {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 15px;
+    }
+    .hero .accent {
+      background: linear-gradient(135deg, #58a6ff, #a371f7, #ff006e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-price {
+      font-size: 1.3rem;
+      margin: 20px 0 30px;
+      color: #8b949e;
+    }
+    .hero-price span {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #238636;
+    }
+    .hero-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      color: #8b949e;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+    }
+    .hero-stats strong {
+      display: block;
+      color: #f0f6fc;
+      font-size: 1.2rem;
+    }
+    
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #58a6ff, #a371f7);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(88,166,255,0.4);
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 35px rgba(88,166,255,0.7);
+    }
+    .btn-secondary {
+      background: #161b22;
+      border: 2px solid #30363d;
+      color: #f0f6fc;
+    }
+    .btn-secondary:hover {
+      border-color: #58a6ff;
+      background: #1c2128;
+    }
+    .btn-sm {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #30363d;
+    }
+    .btn-outline:hover { border-color: #58a6ff; }
+    .btn-block { width: 100%; }
+    
+    /* ===== INFO SECTIONS ===== */
+    .info-section { padding: 60px 0; }
+    .info-section h2 {
+      text-align: center;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      margin-bottom: 15px;
+      font-weight: 800;
+    }
+    .info-section > .container > p {
+      text-align: center;
+      color: #8b949e;
+      max-width: 600px;
+      margin: 0 auto 40px;
+    }
+    .info-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 20px;
+      padding: 40px 30px;
+      text-align: center;
+    }
+    .info-icon { font-size: 3rem; margin-bottom: 20px; }
+    
+    /* Buy Form */
+    .buy-form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-width: 500px;
+      margin: 30px auto 0;
+    }
+    .buy-form input,
+    .buy-form textarea {
+      padding: 12px 16px;
+      background: #0b0e17;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      color: #f0f6fc;
+      transition: all 0.2s;
+    }
+    .buy-form input:focus,
+    .buy-form textarea:focus {
+      outline: none;
+      border-color: #58a6ff;
+      box-shadow: 0 0 0 3px rgba(88,166,255,0.2);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    .form-note {
+      font-size: 0.85rem;
+      color: #6e7681;
+      margin-top: 10px;
+    }
+    
+    /* ===== FILTERS ===== */
+    .filters-section {
+      padding: 20px 0;
+      background: rgba(22,27,34,0.5);
+      border-top: 1px solid #30363d;
+      border-bottom: 1px solid #30363d;
+    }
+    .filters-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+      justify-content: center;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .filter-group label {
+      color: #8b949e;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    .price-range {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .price-range input {
+      width: 80px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      background: #0b0e17;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: #f0f6fc;
+    }
+    .price-range span { color: #8b949e; }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      color: #8b949e;
+    }
+    .checkbox-label input { width: auto; }
+    
+    /* ===== PRODUCTS ===== */
+    .products-main { padding-bottom: 40px; }
+    .products-section { padding: 50px 0; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-size: clamp(1.4rem, 3vw, 1.8rem);
+      font-weight: 800;
+    }
+    .section-badge {
+      padding: 4px 12px;
+      background: rgba(255,0,110,0.15);
+      color: #ff006e;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    
+    /* Product Card */
+    .product-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.3s;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+    .product-card:hover {
+      border-color: #58a6ff;
+      box-shadow: 0 0 25px rgba(88,166,255,0.4);
+      transform: translateY(-5px);
+    }
+    .product-image {
+      position: relative;
+      aspect-ratio: 4/3;
+      background: #1c2128;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      overflow: hidden;
+    }
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .product-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-new { background: #238636; color: #fff; }
+    .badge-sale { background: #ff006e; color: #fff; }
+    .badge-preorder { background: #a371f7; color: #fff; }
+    .product-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .product-action-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(22,27,34,0.95);
+      border: 1px solid #30363d;
+      color: #f0f6fc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .product-action-btn:hover {
+      background: #58a6ff;
+      color: #fff;
+      border-color: #58a6ff;
+    }
+    .product-info { padding: 15px; flex: 1; display: flex; flex-direction: column; }
+    .product-title {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .product-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: #8b949e;
+    }
+    .product-platform {
+      padding: 3px 8px;
+      background: rgba(88,166,255,0.15);
+      color: #58a6ff;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .product-rating { display: flex; align-items: center; gap: 4px; }
+    .product-rating i { color: #ffc107; font-size: 0.8rem; }
+    .product-price {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: auto;
+    }
+    .price-current {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #238636;
+    }
+    .price-old {
+      color: #6e7681;
+      text-decoration: line-through;
+      font-size: 0.95rem;
+    }
+    .price-discount {
+      padding: 2px 8px;
+      background: #f85149;
+      color: #fff;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .product-footer {
+      padding: 12px 15px 15px;
+      border-top: 1px solid #30363d;
+    }
+    .btn-add-cart {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      background: #58a6ff;
+      color: #fff;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+    .btn-add-cart:hover { background: #408be6; }
+    .btn-add-cart:disabled {
+      background: #6e7681;
+      cursor: not-allowed;
+    }
+    .stock-status {
+      font-size: 0.85rem;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .in-stock { color: #238636; }
+    .low-stock { color: #ffab00; }
+    .out-stock { color: #f85149; }
+    
+    /* ===== ADDRESSES & DELIVERY ===== */
+    .addresses-grid,
+    .delivery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      margin-top: 30px;
+    }
+    .address-card,
+    .delivery-item {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 25px;
+    }
+    .address-card h3,
+    .delivery-item h4 {
+      margin-bottom: 15px;
+      color: #58a6ff;
+    }
+    .address-card p,
+    .delivery-item p {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: #8b949e;
+      font-size: 0.95rem;
+    }
+    .address-card i,
+    .delivery-item i {
+      color: #58a6ff;
+      margin-top: 4px;
+    }
+    
+    /* ===== MODALS ===== */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    
+    .modal-content {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 20px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .modal-content.modal-lg { max-width: 800px; }
+    .modal-content.modal-xl { max-width: 1000px; }
+    .modal-content.modal-md { max-width: 400px; }
+    
+    .close-modal {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #1c2128;
+      color: #f0f6fc;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+    .close-modal:hover { background: #f85149; color: #fff; }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 25px;
+      border-bottom: 1px solid #30363d;
+    }
+    .modal-header h2 { font-size: 1.4rem; }
+    .modal-body { padding: 25px; }
+    .modal-footer {
+      padding: 20px 25px;
+      border-top: 1px solid #30363d;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    
+    /* Auth Forms */
+    .auth-form { display: flex; flex-direction: column; gap: 15px; }
+    .auth-form .form-group { position: relative; }
+    .auth-form label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: #8b949e;
+      font-weight: 500;
+    }
+    .auth-form input {
+      padding: 12px 16px;
+      background: #0b0e17;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      color: #f0f6fc;
+    }
+    .auth-form input:focus { outline: none; border-color: #58a6ff; }
+    .auth-form .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 38px;
+      background: none;
+      color: #8b949e;
+      border: none;
+      cursor: pointer;
+    }
+    .form-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .forgot-link { color: #58a6ff; }
+    .auth-switch {
+      text-align: center;
+      padding: 15px 0 0;
+      border-top: 1px solid #30363d;
+      margin-top: 20px;
+      color: #8b949e;
+    }
+    .auth-switch a { color: #58a6ff; font-weight: 600; }
+    
+    /* Cart Items */
+    .cart-item {
+      display: grid;
+      grid-template-columns: 70px 1fr auto;
+      gap: 15px;
+      padding: 15px 0;
+      border-bottom: 1px solid #30363d;
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item-img {
+      width: 70px;
+      height: 70px;
+      border-radius: 8px;
+      background: #1c2128;
+      object-fit: cover;
+    }
+    .cart-item-info { display: flex; flex-direction: column; justify-content: center; }
+    .cart-item-title { font-weight: 600; margin-bottom: 4px; }
+    .cart-item-meta { font-size: 0.85rem; color: #8b949e; }
+    .cart-item-price { font-weight: 700; color: #238636; }
+    .cart-item-qty { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: #1c2128;
+      font-weight: 700;
+      border: none;
+      color: #f0f6fc;
+    }
+    .qty-val { font-weight: 600; min-width: 20px; text-align: center; }
+    .cart-item-remove {
+      color: #8b949e;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .cart-item-remove:hover { color: #f85149; }
+    .cart-summary { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; }
+    .cart-summary strong { font-size: 1.5rem; color: #238636; }
+    .empty-state { text-align: center; padding: 40px 20px; color: #8b949e; }
+    
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 9999;
+    }
+    .toast {
+      background: #161b22;
+      border-left: 5px solid #58a6ff;
+      padding: 14px 18px;
+      border-radius: 10px;
+      min-width: 260px;
+      max-width: 400px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: toastIn 0.3s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .toast.success { border-color: #238636; }
+    .toast.error { border-color: #f85149; }
+    .toast i { font-size: 1.2rem; }
+    .toast-content { flex: 1; }
+    .toast-title { font-weight: 700; margin-bottom: 2px; }
+    .toast-message { font-size: 0.9rem; color: #8b949e; }
+    .toast-close {
+      background: none;
+      color: #8b949e;
+      font-size: 1.2rem;
+      padding: 4px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+    }
+    .toast-close:hover { background: #1c2128; color: #f0f6fc; }
+    
+    /* Global Loader */
+    #global-loader {
+      position: fixed;
+      inset: 0;
+      background: rgba(11,14,23,0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9000;
+    }
+    #global-loader.active { display: flex; }
+    #global-loader .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(255,255,255,0.2);
+      border-top-color: #58a6ff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    /* Footer */
+    footer {
+      background: #161b22;
+      padding: 30px 0;
+      text-align: center;
+      color: #8b949e;
+      margin-top: 40px;
+      border-top: 1px solid #30363d;
+    }
+    
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1200px) {
+      .header-contacts .email { display: none; }
+    }
+    
+    @media (max-width: 1100px) {
+      .header-main {
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
+      }
+      .header-contacts {
+        display: none;
+      }
+      .header-search {
+        order: 3;
+        max-width: 100%;
+        width: 100%;
+        margin-top: 15px;
+      }
+      .search-wrapper { width: 100%; }
+    }
+    
+    @media (max-width: 900px) {
+      .menu-list { display: none; }
+      .mobile-menu-btn { display: flex; }
+      .main-menu.active {
+        position: fixed;
+        top: 120px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #0b0e17;
+        padding-top: 20px;
+        z-index: 99;
+      }
+      .main-menu.active .menu-list {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .mobile-menu-close {
+        display: block;
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 1.5rem;
+        background: none;
+        border: none;
+        color: #f0f6fc;
+        cursor: pointer;
+      }
+      .hero-buttons { flex-direction: column; align-items: center; }
+      .hero-stats { flex-direction: column; gap: 15px; }
+    }
+    
+    @media (max-width: 600px) {
+      .top-bar .container {
+        flex-direction: column;
+        height: auto;
+        padding: 8px 0;
+      }
+      .top-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+      .header { position: relative; top: 0; padding: 12px 0; }
+      .header-main { gap: 12px; }
+      .logo-text h1 { font-size: 1.2rem; }
+      .logo img { width: 50px; height: 50px; }
+      .form-row { grid-template-columns: 1fr; }
+      .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 15px;
+      }
+      .product-title { font-size: 0.95rem; }
+      .price-current { font-size: 1.15rem; }
+      #toast-container {
+        right: 10px;
+        left: 10px;
+        bottom: 10px;
+      }
+      .toast { min-width: auto; }
+      .hero-main-title { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Preloader -->
+<div id="preloader" class="preloader">
+  <div class="loader-spinner"></div>
+  <p class="loader-text">Загрузка магазина...</p>
+</div>
+
+<!-- Neon background -->
+<div class="neon-bg"></div>
+
+<!-- Top Bar -->
+<div class="top-bar">
+  <div class="container">
+    <div class="top-links">
+      <a href="#addresses"><i class="fas fa-map-marker-alt"></i> Адреса</a>
+      <a href="#buy-games"><i class="fas fa-exchange-alt"></i> Купим игры</a>
+      <a href="#delivery"><i class="fas fa-truck"></i> Доставка</a>
+      <a href="login.html" class="btn-cabinet" id="auth-link">
+        <i class="fas fa-user"></i> <span id="top-username">Войти</span>
+      </a>
+    </div>
+    <div class="top-socials">
+  <!-- 🔥 TELEGRAM - замените @your_username на ваш ник -->
+  <a href="https://t.me/PlayNNDIS" target="_blank" aria-label="Telegram" title="Наш Telegram">
+    <i class="fab fa-telegram"></i>
+  </a>
+  
+  <!-- 🔥 VK - замените your_group на название вашей группы -->
+  <a href="https://vk.com/310870102" target="_blank" aria-label="VK" title="Наша группа VK">
+    <i class="fab fa-vk"></i>
+  </a>
+  
+  <!-- 🔥 WHATSAPP - замените 79026864132 на ваш номер -->
+  <a href="https://wa.me/+79026864132" target="_blank" aria-label="WhatsApp" title="Написать в WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+</div>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="header">
+  <div class="container">
+    <div class="header-main">
+      
+      <!-- Logo -->
+      <a href="#" class="logo">
+        <img src="images/logo.png" 
+             alt="Stroganov Play N.N." 
+             onerror="this.src='https://via.placeholder.com/60x60/58a6ff/ffffff?text=SP'; this.onerror=null;"
+             style="width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(88,166,255,0.8));border-radius:8px;">
+        <div class="logo-text">
+          <h1>STROGANOV PLAY N.N.</h1>
+          <span class="logo-subtitle">Магазин лицензионных игр</span>
+        </div>
+      </a>
+
+      <!-- Contacts -->
+      <div class="header-contacts">
+        <a href="tel:+79026864132" class="phone">
+          <i class="fas fa-phone-alt"></i> +7 (902) 686-41-32
+        </a>
+        <a href="mailto:deniskostenko705@gmail.com" class="email">
+          <i class="fas fa-envelope"></i> deniskostenko705@gmail.com
+        </a>
+        <div class="working-hours">
+          <i class="far fa-clock"></i> Пн-Вс: 10:00–22:00
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="header-search">
+        <div class="search-wrapper">
+          <input type="text" id="search-input" placeholder="Поиск игр..." autocomplete="off">
+          <button id="search-btn" aria-label="Поиск"><i class="fas fa-search"></i></button>
+          <button id="search-clear" class="hidden" aria-label="Очистить"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="search-dropdown" id="search-dropdown"></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="header-actions">
+        <button class="auth-btn" id="auth-btn">
+          <i class="fas fa-user"></i> <span class="auth-text">Войти</span>
+        </button>
+        <button class="action-btn" id="wishlist-btn" aria-label="Избранное">
+          <i class="far fa-heart"></i>
+          <span class="action-count" id="wishlist-count">0</span>
+        </button>
+        <button class="cart-btn" id="cart-btn" aria-label="Корзина">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="cart-count" id="cart-count">0</span>
+        </button>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Меню">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+      
+    </div>
+  </div>
+</header>
+
+<!-- Menu -->
+<nav class="main-menu" id="main-menu">
+  <div class="container">
+    <ul class="menu-list">
+      <li><a href="#preorder" class="menu-link">🔥 ПРЕДЗАКАЗ</a></li>
+      <li><a href="#hits" class="menu-link">⭐ ХИТЫ</a></li>
+      <li><a href="#ps5" class="menu-link">🎮 PS5</a></li>
+      <li><a href="#ps4" class="menu-link">🎮 PS4</a></li>
+      <li><a href="#xbox" class="menu-link">🎮 XBOX</a></li>
+      <li><a href="#switch" class="menu-link">🎮 SWITCH</a></li>
+      <li><a href="#accessories" class="menu-link">🎧 АКСЕССУАРЫ</a></li>
+    </ul>
+    <button class="mobile-menu-close" id="mobile-menu-close"><i class="fas fa-times"></i></button>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      
+      <!-- 🔥 ГЛАВНЫЙ ВИДИМЫЙ ЗАГОЛОВОК -->
+      <h1 class="hero-main-title">🎮 STROGANOV PLAY N.N.</h1>
+      
+      <span class="hero-badge">🎁 АКЦИЯ</span>
+      <h2>КУПИ КОНСОЛЬ — ПОЛУЧИ ВТОРОЙ ГЕЙМПАД</h2>
+      <p class="hero-price">Всего за <span>1500₽</span> вместо 4500₽</p>
+      <div class="hero-buttons">
+        <a href="#ps5" class="btn btn-primary">ЗАКАЗАТЬ PS5</a>
+        <a href="#hits" class="btn btn-secondary">СМОТРЕТЬ ИГРЫ</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>2000+</strong> клиентов</div>
+        <div><strong>500+</strong> игр</div>
+        <div><strong>🚚</strong> Доставка по РФ</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Buy Games -->
+<section class="info-section" id="buy-games">
+  <div class="container">
+    <div class="info-card">
+      <div class="info-icon">💰</div>
+      <h2>Купим твои игры и консоли</h2>
+      <p>Выкупаем быстро и дорого: PS4 / PS5 / Xbox / Switch. Оценка за 5 минут, выплата сразу.</p>
+      <form id="buy-form" class="buy-form">
+        <div class="form-row">
+          <input type="text" name="name" placeholder="Ваше имя *" required>
+          <input type="tel" name="phone" placeholder="Телефон *" required>
+        </div>
+        <div class="form-row">
+          <input type="text" name="item" placeholder="Что продаёте? *" required>
+          <input type="number" name="price" placeholder="Желаемая цена (₽)" min="0">
+        </div>
+        <textarea name="message" rows="3" placeholder="Комментарий..."></textarea>
+        <button type="submit" class="btn btn-primary">📩 Отправить заявку</button>
+        <p class="form-note">🔒 Данные защищены</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Filters -->
+<section class="filters-section">
+  <div class="container">
+    <div class="filters-wrapper">
+      <div class="filter-group">
+        <label>Цена:</label>
+        <div class="price-range">
+          <input type="number" id="price-min" placeholder="От" min="0">
+          <span>—</span>
+          <input type="number" id="price-max" placeholder="До" min="0">
+          <button id="price-apply" class="btn-sm">Применить</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Сортировка:</label>
+        <select id="sort-select">
+          <option value="popular">По популярности</option>
+          <option value="price-asc">По цене ↑</option>
+          <option value="price-desc">По цене ↓</option>
+          <option value="newest">Сначала новые</option>
+        </select>
+      </div>
+      <button id="filter-reset" class="btn-sm btn-outline">Сбросить</button>
+    </div>
+  </div>
+</section>
+
+<!-- Products -->
+<main class="products-main">
+  <section class="products-section" id="preorder">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">🔥 ПРЕДЗАКАЗ</h2>
+        <span class="section-badge">−10%</span>
+      </div>
+      <div class="products-grid" id="preorder-grid"></div>
+    </div>
+  </section>
+  
+  <section class="products-section" id="hits">
+    <div class="container">
+      <h2 class="section-title">⭐ ХИТЫ ПРОДАЖ</h2>
+      <div class="products-grid" id="hits-grid"></div>
+    </div>
+  </section>
+  
+  <section class="products-section" id="ps5">
+    <div class="container">
+      <h2 class="section-title">🎮 PS5</h2>
+      <div class="products-grid" id="ps5-grid"></div>
+    </div>
+  </section>
+  
+  <section class="products-section" id="ps4">
+    <div class="container">
+      <h2 class="section-title">🎮 PS4</h2>
+      <div class="products-grid" id="ps4-grid"></div>
+    </div>
+  </section>
+  
+  <section class="products-section" id="xbox">
+    <div class="container">
+      <h2 class="section-title">🎮 XBOX</h2>
+      <div class="products-grid" id="xbox-grid"></div>
+    </div>
+  </section>
+  
+  <section class="products-section" id="switch">
+    <div class="container">
+      <h2 class="section-title">🎮 SWITCH</h2>
+      <div class="products-grid" id="switch-grid"></div>
+    </div>
+  </section>
+  
+  <section class="products-section" id="accessories">
+    <div class="container">
+      <h2 class="section-title">🎧 АКСЕССУАРЫ</h2>
+      <div class="products-grid" id="accessories-grid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Addresses -->
+<section class="info-section" id="addresses">
+  <div class="container">
+    <h2>📍 Наши адреса</h2>
+    <div class="addresses-grid">
+      <div class="address-card">
+        <h3>🏬 Москва</h3>
+        <p><i class="fas fa-map-marker-alt"></i> Юго-Западный округ, ул. Примерная, 15</p>
+        <p><i class="far fa-clock"></i> Пн-Вс: 10:00–22:00</p>
+        <p><i class="fas fa-phone"></i> +7 (902) 686-41-32</p>
+        <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="https://yandex.ru/maps/?text=Москва+Юго-Западный+округ+ул+Примерная+15" 
+             target="_blank" 
+             class="btn btn-sm btn-primary">
+            <i class="fas fa-map"></i> Яндекс Карты
+          </a>
+          <a href="https://www.google.com/maps/search/?api=1&query=Москва+Юго-Западный+округ+ул+Примерная+15" 
+             target="_blank" 
+             class="btn btn-sm btn-secondary">
+            <i class="fas fa-map-marked-alt"></i> Google Maps
+          </a>
+        </div>
+      </div>
+      <div class="address-card">
+        <h3>📦 Нижний Новгород</h3>
+        <p><i class="fas fa-map-marker-alt"></i> ул. Игровая, 42</p>
+        <p><i class="far fa-clock"></i> Пн-Сб: 11:00–20:00</p>
+        <p><i class="fas fa-phone"></i> +7 (902) 686-41-33</p>
+        <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="https://yandex.ru/maps/?text=Нижний+Новгород+ул+Игровая+42" 
+             target="_blank" 
+             class="btn btn-sm btn-primary">
+            <i class="fas fa-map"></i> Яндекс Карты
+          </a>
+          <a href="https://www.google.com/maps/search/?api=1&query=Нижний+Новгород+ул+Игровая+42" 
+             target="_blank" 
+             class="btn btn-sm btn-secondary">
+            <i class="fas fa-map-marked-alt"></i> Google Maps
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Delivery -->
+<section class="info-section" id="delivery">
+  <div class="container">
+    <h2>🚚 Доставка и оплата</h2>
+    <div class="delivery-grid">
+      <div class="delivery-item">
+        <i class="fas fa-truck"></i>
+        <h4>Доставка</h4>
+        <p>СДЭК, Почта России. От 290₽. Бесплатно от 5000₽.</p>
+      </div>
+      <div class="delivery-item">
+        <i class="fas fa-credit-card"></i>
+        <h4>Оплата</h4>
+        <p>Карта онлайн, наличными, рассрочка 0-0-12.</p>
+      </div>
+      <div class="delivery-item">
+        <i class="fas fa-undo"></i>
+        <h4>Возврат</h4>
+        <p>14 дней на возврат. Гарантия от производителя.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <p>🎮 Stroganov Play N.N. © 2024</p>
+    <p>Магазин лицензионных видеоигр</p>
+  </div>
+</footer>
+
+<!-- Modals -->
+<div class="modal" id="auth-modal">
+  <div class="modal-content modal-md">
+    <button class="close-modal">&times;</button>
+    <div class="modal-body">
+      <h3 style="text-align:center;margin-bottom:20px;">🔐 Вход</h3>
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="login-email" required>
+        </div>
+        <div class="form-group">
+          <label>Пароль</label>
+          <input type="password" id="login-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Войти</button>
+      </form>
+      <p class="auth-switch">Нет аккаунта? <a href="login.html">Зарегистрироваться</a></p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="cart-modal">
+  <div class="modal-content modal-lg">
+    <div class="modal-header">
+      <h2>🛒 Корзина</h2>
+      <button class="close-modal">&times;</button>
+    </div>
+    <div class="modal-body" id="cart-items">
+      <p class="empty-state">Ваша корзина пуста 😔</p>
+    </div>
+    <div class="modal-footer" id="cart-footer">
+      <div class="cart-summary">
+        <span>Итого:</span>
+        <strong id="cart-total">0 ₽</strong>
+      </div>
+      <button class="btn btn-primary" id="checkout-btn">Оформить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="wishlist-modal">
+  <div class="modal-content modal-lg">
+    <div class="modal-header">
+      <h2>❤️ Избранное</h2>
+      <button class="close-modal">&times;</button>
+    </div>
+    <div class="modal-body" id="wishlist-items">
+      <p class="empty-state">Пока пусто ❤️</p>
+    </div>
+  </div>
+</div>
+
+<!-- Toast & Loader -->
+<div id="toast-container"></div>
+<div id="global-loader"><div class="spinner"></div></div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script src="js/app.js"></script>
+
+<!-- Structured Data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGameStore",
+  "name": "Stroganov Play N.N.",
+  "description": "Магазин лицензионных игр для консолей",
+  "telephone": "+79026864132",
+  "address": { "@type": "PostalAddress", "addressLocality": "Москва", "streetAddress": "ул. Примерная, 15" },
+  "priceRange": "₽₽",
+  "openingHours": "Mo-Su 10:00-22:00"
+}
+</script>
+
+</body>
+</html>

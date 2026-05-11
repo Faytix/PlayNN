@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мои заказы — Stroganov Play N.N.</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #0b0e17;
+      color: #f0f6fc;
+      min-height: 100vh;
+    }
+    
+    /* ===== HEADER ===== */
+    .header {
+      background: rgba(22,27,34,0.95);
+      border-bottom: 1px solid #30363d;
+      padding: 15px 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #58a6ff, #a371f7);
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo i { -webkit-text-fill-color: initial; }
+    .nav-links { display: flex; gap: 20px; align-items: center; }
+    .nav-links a, .nav-links button {
+      color: #8b949e;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover, .nav-links button:hover { color: #58a6ff; }
+    
+    /* ===== BUTTONS ===== */
+    .btn {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #58a6ff, #a371f7);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(88,166,255,0.4); }
+    .btn-outline { background: transparent; border: 1px solid #30363d; }
+    .btn-outline:hover { border-color: #58a6ff; }
+    .btn-danger { background: #f85149; }
+    .btn-danger:hover { background: #da3633; }
+    .btn-sm { padding: 6px 12px; font-size: 0.9rem; }
+    .btn-block { width: 100%; }
+    
+    /* ===== MAIN CONTENT ===== */
+    .orders-main { padding: 40px 0; }
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .page-title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #58a6ff;
+    }
+    .page-subtitle { color: #8b949e; }
+    
+    /* ===== ORDERS LIST ===== */
+    .orders-list { display: flex; flex-direction: column; gap: 20px; }
+    
+    .order-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    .order-card:hover {
+      border-color: #58a6ff;
+      box-shadow: 0 0 25px rgba(88,166,255,0.2);
+    }
+    
+    .order-header {
+      padding: 20px;
+      border-bottom: 1px solid #30363d;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      background: rgba(22,27,34,0.5);
+    }
+    .order-id {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #58a6ff;
+    }
+    .order-date { color: #8b949e; font-size: 0.9rem; }
+    .order-status {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .status-pending { background: rgba(255,171,0,0.15); color: #ffab00; }
+    .status-processing { background: rgba(88,166,255,0.15); color: #58a6ff; }
+    .status-shipped { background: rgba(35,134,54,0.15); color: #238636; }
+    .status-delivered { background: rgba(35,134,54,0.15); color: #238636; }
+    .status-cancelled { background: rgba(248,81,73,0.15); color: #f85149; }
+    
+    .order-items { padding: 20px; }
+    .order-item {
+      display: flex;
+      gap: 15px;
+      padding: 15px 0;
+      border-bottom: 1px solid #30363d;
+    }
+    .order-item:last-child { border-bottom: none; }
+    
+    .order-item-image {
+      width: 80px;
+      height: 80px;
+      border-radius: 10px;
+      background: #0b0e17;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .order-item-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .order-item-info { flex: 1; }
+    .order-item-name {
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 5px;
+    }
+    .order-item-section {
+      display: inline-block;
+      padding: 3px 10px;
+      background: rgba(88,166,255,0.15);
+      color: #58a6ff;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .order-item-meta {
+      display: flex;
+      gap: 15px;
+      color: #8b949e;
+      font-size: 0.9rem;
+    }
+    .order-item-price {
+      font-weight: 700;
+      color: #238636;
+      font-size: 1.1rem;
+    }
+    
+    .order-footer {
+      padding: 15px 20px;
+      background: rgba(22,27,34,0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .order-total {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #238636;
+    }
+    .order-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #8b949e;
+    }
+    .empty-state i {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+    .empty-state a { color: #58a6ff; }
+    
+    /* ===== TOAST ===== */
+    #toast-container {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toast {
+      background: #161b22;
+      border-left: 5px solid #58a6ff;
+      padding: 14px 18px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: slideIn 0.3s ease;
+      min-width: 250px;
+    }
+    .toast.success { border-color: #238636; }
+    .toast.error { border-color: #f85149; }
+    .toast i { font-size: 1.2rem; }
+    .toast-close {
+      background: none;
+      border: none;
+      color: #8b949e;
+      cursor: pointer;
+      font-size: 1.2rem;
+      margin-left: auto;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    /* ===== LOADING ===== */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #8b949e;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(88,166,255,0.2);
+      border-top-color: #58a6ff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 700px) {
+      .header-content { flex-wrap: wrap; gap: 10px; }
+      .page-header { flex-direction: column; align-items: flex-start; }
+      .order-header { flex-direction: column; align-items: flex-start; }
+      .order-footer { flex-direction: column; align-items: flex-start; }
+      .order-actions { width: 100%; justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <a href="cabinet.html" class="logo">
+          <i class="fas fa-arrow-left"></i>
+          <span>🎮 STROGANOV PLAY N.N.</span>
+        </a>
+        <div class="nav-links">
+          <a href="index.html">🏠 Главная</a>
+          <a href="cabinet.html">👤 Кабинет</a>
+          <button class="btn btn-outline" onclick="doLogout()">🚪 Выйти</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="orders-main container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">📦 Мои заказы</h1>
+        <p class="page-subtitle" id="user-greeting">Загрузка...</p>
+      </div>
+      <a href="cabinet.html" class="btn btn-outline">← Вернуться в кабинет</a>
+    </div>
+    
+    <!-- Orders List -->
+    <div class="orders-list" id="orders-container">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Загрузка заказов...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- JavaScript -->
+  <script>
+    // ===== CONFIG =====
+    const API = 'http://localhost:3000/api';
+    const TOKEN_KEY = 'token';  // 🔥 Такой же ключ, как в login.html!
+    
+    // ===== STATE =====
+    let token = localStorage.getItem(TOKEN_KEY);
+    let currentUser = null;
+    
+    // ===== UTILS =====
+    const $ = sel => document.querySelector(sel);
+    const fmt = p => new Intl.NumberFormat('ru-RU').format(p) + ' ₽';
+    
+    // Toast notification
+    function toast(msg, type = 'success') {
+      const c = $('#toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+        <span>${msg}</span>
+        <button class="toast-close">&times;</button>
+      `;
+      c.appendChild(el);
+      el.querySelector('.toast-close').onclick = () => el.remove();
+      setTimeout(() => el.remove(), 4000);
+    }
+    
+    // Format date
+    function formatDate(dateStr) {
+      return new Date(dateStr).toLocaleDateString('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+    
+    // Get status text
+    function getStatusText(status) {
+      const map = {
+        pending: 'Новый',
+        processing: 'В обработке',
+        shipped: 'Отправлен',
+        delivered: 'Доставлен',
+        cancelled: 'Отменён'
+      };
+      return map[status] || status;
+    }
+    
+    // ===== AUTH CHECK =====
+    async function initPage() {
+      console.log('🔐 Orders page init');
+      
+      if (!token) {
+        console.log('❌ No token');
+        toast('Требуется вход', 'error');
+        setTimeout(() => window.location.href = 'login.html', 1000);
+        return;
+      }
+      
+      try {
+        // Get user info
+        const res = await fetch(`${API}/auth/me`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) {
+            localStorage.removeItem(TOKEN_KEY);
+            toast('Сессия истекла', 'error');
+            setTimeout(() => window.location.href = 'login.html', 1500);
+            return;
+          }
+          throw new Error('Server error');
+        }
+        
+        currentUser = await res.json();
+        console.log('✅ User:', currentUser.name);
+        
+        // Update greeting
+        $('#user-greeting').textContent = `Пользователь: ${currentUser.name}`;
+        
+        // Load orders
+        await loadOrders();
+        
+      } catch (err) {
+        console.error('❌ Init error:', err);
+        $('#orders-container').innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p>Ошибка загрузки данных</p>
+            <a href="cabinet.html" class="btn btn-sm btn-outline" style="margin-top:15px">Вернуться в кабинет</a>
+          </div>
+        `;
+      }
+    }
+    
+    // ===== LOAD ORDERS =====
+    async function loadOrders() {
+      const container = $('#orders-container');
+      
+      try {
+        const res = await fetch(`${API}/orders`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (!res.ok) throw new Error('Failed to load orders');
+        
+        const orders = await res.json();
+        console.log('📦 Orders loaded:', orders.length);
+        
+        if (!orders.length) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <i class="fas fa-box-open"></i>
+              <p>У вас пока нет заказов</p>
+              <a href="index.html" class="btn btn-sm" style="margin-top:15px">🛒 Перейти к покупкам</a>
+            </div>
+          `;
+          return;
+        }
+        
+        // Sort by date (newest first)
+        orders.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        
+        container.innerHTML = orders.map(order => `
+          <div class="order-card">
+            <div class="order-header">
+              <div>
+                <div class="order-id">Заказ №${order.id}</div>
+                <div class="order-date">📅 ${formatDate(order.created_at)}</div>
+              </div>
+              <div class="order-status status-${order.status}">
+                ${getStatusText(order.status)}
+              </div>
+            </div>
+            
+            <div class="order-items">
+              ${(order.items || []).map(item => `
+                <div class="order-item">
+                  <div class="order-item-image">
+                    ${item.image 
+                      ? `<img src="${item.image}" alt="${item.name}" onerror="this.parentElement.innerHTML='🎮'">` 
+                      : '🎮'}
+                  </div>
+                  <div class="order-item-info">
+                    <div class="order-item-name">${item.name}</div>
+                    <span class="order-item-section">${(item.section || 'game').toUpperCase()}</span>
+                    <div class="order-item-meta">
+                      <span>Количество: ${item.quantity} шт.</span>
+                      <span>Цена: ${fmt(item.price)}</span>
+                    </div>
+                  </div>
+                  <div class="order-item-price">
+                    ${fmt(item.price * item.quantity)}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            
+            <div class="order-footer">
+              <div class="order-total">
+                💰 Итого: ${fmt(order.total)}
+              </div>
+              <div class="order-actions">
+                ${order.status === 'pending' ? `
+                  <button class="btn btn-sm btn-danger" onclick="cancelOrder(${order.id})">
+                    ✕ Отменить
+                  </button>
+                ` : ''}
+                ${order.status === 'delivered' ? `
+                  <button class="btn btn-sm btn-outline" onclick="writeReview(${order.id})">
+                    ⭐ Оставить отзыв
+                  </button>
+                ` : ''}
+                <button class="btn btn-sm btn-outline" onclick="repeatOrder(${order.id})">
+                  🔄 Повторить заказ
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        
+      } catch (err) {
+        console.error('Load orders error:', err);
+        container.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-exclamation-circle"></i>
+            <p>Не удалось загрузить заказы</p>
+            <button class="btn btn-sm btn-outline" onclick="loadOrders()" style="margin-top:15px">
+              🔄 Попробовать снова
+            </button>
+          </div>
+        `;
+      }
+    }
+    
+    // ===== ORDER ACTIONS =====
+    
+    // Cancel order
+    async function cancelOrder(orderId) {
+      if (!confirm('Вы уверены, что хотите отменить этот заказ?')) return;
+      
+      try {
+        const res = await fetch(`${API}/orders/${orderId}/cancel`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (res.ok) {
+          toast('✓ Заказ отменён');
+          loadOrders(); // Refresh list
+        } else {
+          const data = await res.json();
+          toast(data.error || 'Ошибка отмены', 'error');
+        }
+      } catch (err) {
+        console.error('Cancel error:', err);
+        toast('Ошибка соединения', 'error');
+      }
+    }
+    
+    // Write review (demo)
+    function writeReview(orderId) {
+      toast('Функция отзывов в разработке');
+      // In real app: open modal or redirect to review page
+    }
+    
+    // Repeat order (demo)
+    async function repeatOrder(orderId) {
+      try {
+        // Get order details
+        const res = await fetch(`${API}/orders/${orderId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (!res.ok) throw new Error('Failed');
+        
+        const order = await res.json();
+        
+        // Add items to cart (demo - in real app: API call)
+        for (const item of order.items || []) {
+          await fetch(`${API}/cart`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              productId: item.product_id || item.id,
+              quantity: item.quantity
+            })
+          });
+        }
+        
+        toast('✓ Товары добавлены в корзину');
+        setTimeout(() => window.location.href = 'cabinet.html', 1000);
+        
+      } catch (err) {
+        console.error('Repeat order error:', err);
+        toast('Ошибка повторного заказа', 'error');
+      }
+    }
+    
+    // ===== LOGOUT =====
+    function doLogout() {
+      localStorage.removeItem(TOKEN_KEY);
+      toast('Вы вышли из аккаунта');
+      setTimeout(() => window.location.href = 'index.html', 1000);
+    }
+    
+    // ===== INIT =====
+    document.addEventListener('DOMContentLoaded', initPage);
+  </script>
+</body>
+</html>

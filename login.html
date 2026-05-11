@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход / Регистрация — Stroganov Play N.N.</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #0b0e17;
+      color: #f0f6fc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-container {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 450px;
+      width: 100%;
+      box-shadow: 0 0 40px rgba(88,166,255,0.2);
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .logo h1 {
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, #58a6ff, #a371f7);
+      -webkit-background-clip: text;  /* 🔥 ИСПРАВЛЕНО: добавлено */
+      -webkit-text-fill-color: transparent;
+      background-clip: text;  /* 🔥 ИСПРАВЛЕНО: добавлено */
+      margin-bottom: 10px;
+    }
+    .logo p { color: #8b949e; }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+    .tab {
+      flex: 1;
+      padding: 12px;
+      background: #0b0e17;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      color: #8b949e;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, #58a6ff, #a371f7);
+      color: #fff;
+      border-color: transparent;
+    }
+    .form { display: none; }
+    .form.active { display: block; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #8b949e;
+      font-size: 0.9rem;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 12px 16px;
+      background: #0b0e17;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      color: #f0f6fc;
+      font-size: 1rem;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: #58a6ff;
+      box-shadow: 0 0 0 3px rgba(88,166,255,0.2);
+    }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #58a6ff, #a371f7);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(88,166,255,0.5);
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .back-link {
+      text-align: center;
+      margin-top: 20px;
+      color: #8b949e;
+    }
+    .back-link a { color: #58a6ff; }
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #161b22;
+      border-left: 5px solid #58a6ff;
+      padding: 14px 18px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      animation: slideIn 0.3s ease;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 250px;
+    }
+    .toast.error { border-color: #f85149; }
+    .toast.success { border-color: #238636; }
+    .toast i { font-size: 1.2rem; }
+    .toast-close {
+      background: none;
+      border: none;
+      color: #8b949e;
+      cursor: pointer;
+      font-size: 1.2rem;
+      margin-left: auto;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    /* Debug info */
+    #debug-info {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(22,27,34,0.9);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: #8b949e;
+      max-width: 300px;
+      display: none;
+    }
+    #debug-info.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="logo">
+      <h1>🎮 STROGANOV PLAY N.N.</h1>
+      <p>Магазин лицензионных игр</p>
+    </div>
+    
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('login')">Вход</div>
+      <div class="tab" onclick="switchTab('register')">Регистрация</div>
+    </div>
+    
+    <!-- Login Form -->
+    <form id="login-form" class="form active">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" required placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" id="login-password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn" id="login-btn">🔐 Войти</button>
+    </form>
+    
+    <!-- Register Form -->
+    <form id="register-form" class="form">
+      <div class="form-group">
+        <label>Имя</label>
+        <input type="text" id="reg-name" required placeholder="Иван Иванов">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" required placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>Телефон</label>
+        <input type="tel" id="reg-phone" placeholder="+7 (999) 999-99-99">
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" id="reg-password" required placeholder="Минимум 6 символов" minlength="6">
+      </div>
+      <button type="submit" class="btn" id="register-btn">📝 Зарегистрироваться</button>
+    </form>
+    
+    <div class="back-link">
+      <a href="index.html">← Вернуться на главную</a>
+    </div>
+  </div>
+  
+  <div id="toast-container"></div>
+  <div id="debug-info"></div>
+  
+  <script>
+    const API = 'http://localhost:3000/api';
+    const TOKEN_KEY = 'token';  // 🔥 Ключ токена
+    
+    // Debug info toggle (нажмите Ctrl+D)
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'd') {
+        e.preventDefault();
+        const debug = document.getElementById('debug-info');
+        debug.classList.toggle('active');
+        if (debug.classList.contains('active')) {
+          debug.innerHTML = `
+            <strong>🔍 Debug:</strong><br>
+            Token: ${localStorage.getItem(TOKEN_KEY) ? '✅ есть' : '❌ нет'}<br>
+            API: ${API}<br>
+            URL: ${location.href}
+          `;
+        }
+      }
+    });
+    
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.form').forEach(f => f.classList.remove('active'));
+      
+      if (tab === 'login') {
+        document.querySelectorAll('.tab')[0].classList.add('active');
+        document.getElementById('login-form').classList.add('active');
+      } else {
+        document.querySelectorAll('.tab')[1].classList.add('active');
+        document.getElementById('register-form').classList.add('active');
+      }
+    }
+    
+    function toast(msg, type = 'success') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+        <span>${msg}</span>
+        <button class="toast-close">&times;</button>
+      `;
+      c.appendChild(el);
+      el.querySelector('.toast-close').onclick = () => el.remove();
+      setTimeout(() => el.remove(), 4000);
+    }
+    
+    // ===== LOGIN =====
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const btn = document.getElementById('login-btn');
+      
+      // Блокируем кнопку
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Вход...';
+      
+      console.log('🔐 Login attempt:', { email, api: API });
+      
+      try {
+        // Проверяем, доступен ли сервер
+        const healthRes = await fetch(`${API}/health`).catch(() => null);
+        if (!healthRes?.ok) {
+          throw new Error('Сервер не отвечает. Запущен ли npm start?');
+        }
+        
+        const res = await fetch(`${API}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        
+        console.log('📡 Login response:', res.status, res.ok);
+        
+        const data = await res.json().catch(() => ({ error: 'Неверный ответ сервера' }));
+        console.log('📦 Response data:', data);
+        
+        if (res.ok && data.token) {
+          // Сохраняем токен и пользователя
+           localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+  
+          console.log('✅ User data:', data.user);
+          console.log('✅ Role:', data.user.role);  // Должно быть "admin"
+          
+          toast('✓ Вход выполнен!', 'success');
+  
+          // 🔥 Редирект на основе роли
+          setTimeout(() => {
+          if (data.user?.role === 'admin') {
+            console.log('🔄 Redirect to admin.html');
+            window.location.href = 'admin.html';
+          } else {
+            console.log('🔄 Redirect to cabinet.html');
+            window.location.href = 'cabinet.html';
+          }
+          }, 800);
+          }
+        
+      } catch (err) {
+        console.error('❌ Fetch error:', err);
+        toast('❌ ' + err.message, 'error');
+      } finally {
+        // Разблокируем кнопку
+        btn.disabled = false;
+        btn.innerHTML = '🔐 Войти';
+      }
+    });
+    
+    // ===== REGISTER =====
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const data = {
+        name: document.getElementById('reg-name').value,
+        email: document.getElementById('reg-email').value,
+        phone: document.getElementById('reg-phone').value,
+        password: document.getElementById('reg-password').value
+      };
+      
+      const btn = document.getElementById('register-btn');
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Регистрация...';
+      
+      console.log('📝 Register attempt:', { email: data.email, api: API });
+      
+      try {
+        const res = await fetch(`${API}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await res.json().catch(() => ({ error: 'Ошибка сервера' }));
+        
+        if (res.ok) {
+          toast('✓ Регистрация успешна! Теперь войдите.', 'success');
+          setTimeout(() => switchTab('login'), 1500);
+        } else {
+          toast(result.error || 'Ошибка регистрации', 'error');
+        }
+      } catch (err) {
+        toast('❌ ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '📝 Зарегистрироваться';
+      }
+    });
+    
+    // ===== Проверка при загрузке =====
+    window.addEventListener('DOMContentLoaded', () => {
+      // Если уже есть токен — возможно, пользователь уже вошёл
+      const existingToken = localStorage.getItem(TOKEN_KEY);
+      if (existingToken) {
+        console.log('🔑 Existing token found');
+        // Можно показать кнопку "У меня уже есть аккаунт"
+      }
+      
+      // Проверка доступности API
+      fetch(`${API}/health`)
+        .then(r => {
+          if (r.ok) console.log('✅ API доступен');
+          else console.warn('⚠️ API возвращает статус:', r.status);
+        })
+        .catch(() => {
+          console.error('❌ API недоступен. Запущен ли сервер?');
+          toast('⚠️ Сервер не отвечает. Запустите: npm start', 'error');
+        });
+    });
+  </script>
+</body>
+</html>

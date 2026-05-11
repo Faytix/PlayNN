@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кабинет — Stroganov Play</title>
+  <style>
+    /* 🔥 СБРАСЫВАЕМ ВСЕ ГРАДИЕНТЫ */
+    * { 
+      -webkit-text-fill-color: initial !important;
+      background-clip: initial !important;
+    }
+    
+    body { 
+      font-family: sans-serif; 
+      background: #0b0e17; 
+      color: #fff; 
+      margin: 0; 
+      padding: 20px;
+      min-height: 100vh;
+    }
+    
+    .header { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      padding: 15px 20px; 
+      background: #161b22; 
+      border-radius: 10px;
+      margin-bottom: 30px;
+    }
+    
+    /* 🔥 ЛОГОТИП БЕЗ ГРАДИЕНТОВ */
+    #shop-logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #58a6ff;
+      background: none !important;
+      text-shadow: none !important;
+    }
+    
+    .btn { 
+      padding: 10px 20px; 
+      background: #58a6ff; 
+      color: #fff; 
+      border: none; 
+      border-radius: 8px; 
+      cursor: pointer; 
+      font-weight: 600;
+    }
+    .btn:hover { background: #408be6; }
+    .btn-outline { background: transparent; border: 1px solid #30363d; }
+    .btn-success { background: #238636; }
+    .btn-success:hover { background: #2ea043; }
+    
+    .card { 
+      background: #161b22; 
+      border: 1px solid #30363d; 
+      border-radius: 12px; 
+      padding: 25px; 
+      margin-bottom: 20px;
+    }
+    
+    .user-info { text-align: center; padding: 30px; }
+    
+    .avatar { 
+      width: 100px; height: 100px; 
+      border-radius: 50%; 
+      background: linear-gradient(135deg, #58a6ff, #a371f7);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; margin: 0 auto 15px;
+    }
+    
+    .menu { display: flex; flex-direction: column; gap: 10px; }
+    .menu a { 
+      padding: 12px 15px; 
+      background: #0b0e17; 
+      border-radius: 8px; 
+      color: #f0f6fc; 
+      text-decoration: none;
+      display: block;
+    }
+    .menu a:hover { background: #30363d; }
+    
+    .orders-list { display: flex; flex-direction: column; gap: 15px; }
+    .order { 
+      background: #0b0e17; 
+      padding: 15px; 
+      border-radius: 8px; 
+      border-left: 4px solid #58a6ff;
+    }
+    
+    .status { 
+      display: inline-block; 
+      padding: 4px 12px; 
+      border-radius: 20px; 
+      font-size: 0.85rem; 
+      font-weight: 600;
+    }
+    .status-pending { background: rgba(255,171,0,0.2); color: #ffab00; }
+    .status-delivered { background: rgba(35,134,54,0.2); color: #238636; }
+    .status-processing { background: rgba(88,166,255,0.2); color: #58a6ff; }
+    
+    .empty { text-align: center; padding: 40px; color: #8b949e; }
+    .hidden { display: none !important; }
+    
+    @media (max-width: 700px) { 
+      .header { flex-direction: column; gap: 15px; } 
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div id="shop-logo">🎮 STROGANOV PLAY</div>
+    <div>
+      <a href="index.html" class="btn btn-outline" style="margin-right:10px">🏠 Главная</a>
+      <button class="btn btn-outline" onclick="doLogout()">🚪 Выйти</button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div id="loading" style="text-align:center;padding:50px;color:#8b949e">
+    <div style="font-size:2rem;margin-bottom:10px">⏳</div>
+    <div>Загрузка...</div>
+  </div>
+
+  <!-- Main Content -->
+  <div id="main" class="hidden">
+    
+    <!-- User Info -->
+    <div class="card user-info">
+      <div class="avatar">👤</div>
+      <h2 id="userName">Пользователь</h2>
+      <p id="userEmail" style="color:#8b949e">email@example.com</p>
+      <p style="margin-top:10px">🎁 Бонусы: <strong id="userBonus" style="color:#238636">0 ₽</strong></p>
+    </div>
+
+    <!-- Menu -->
+    <div class="card">
+      <div class="menu">
+        <a href="#" onclick="showTab('orders');return false">📦 Мои заказы</a>
+        <a href="#" onclick="showTab('wishlist');return false">❤️ Избранное</a>
+        <a href="#" onclick="showTab('profile');return false">⚙️ Настройки</a>
+        <a href="orders.html" style="background:rgba(88,166,255,0.15);color:#58a6ff">📋 Все заказы (полная версия)</a>
+      </div>
+    </div>
+
+    <!-- Orders Tab -->
+    <div id="tab-orders" class="card">
+      <h3 style="margin-bottom:15px">📦 Мои заказы</h3>
+      <div id="ordersList" class="orders-list"></div>
+    </div>
+
+    <!-- Wishlist Tab -->
+    <div id="tab-wishlist" class="card hidden">
+      <h3 style="margin-bottom:15px">❤️ Избранное</h3>
+      <div id="wishlistList" class="orders-list"></div>
+    </div>
+
+    <!-- Profile Tab -->
+    <div id="tab-profile" class="card hidden">
+      <h3 style="margin-bottom:15px">⚙️ Настройки профиля</h3>
+      <form onsubmit="saveProfile(event)" style="display:flex;flex-direction:column;gap:15px;max-width:400px">
+        <div>
+          <label style="display:block;margin-bottom:5px;color:#8b949e">Имя</label>
+          <input type="text" id="editName" style="width:100%;padding:10px;background:#0b0e17;border:1px solid #30363d;border-radius:6px;color:#fff">
+        </div>
+        <div>
+          <label style="display:block;margin-bottom:5px;color:#8b949e">Телефон</label>
+          <input type="tel" id="editPhone" style="width:100%;padding:10px;background:#0b0e17;border:1px solid #30363d;border-radius:6px;color:#fff">
+        </div>
+        <button type="submit" class="btn">💾 Сохранить</button>
+      </form>
+    </div>
+
+  </div>
+
+  <script>
+    const API = 'http://localhost:3000/api';
+    const TOKEN_KEY = 'token';
+
+    async function init() {
+      const token = localStorage.getItem(TOKEN_KEY);
+      
+      if (!token) {
+        alert('❌ Вы не авторизованы');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      try {
+        const res = await fetch(API + '/auth/me', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem(TOKEN_KEY);
+          alert('⚠️ Сессия истекла, войдите снова');
+          window.location.href = 'login.html';
+          return;
+        }
+
+        if (!res.ok) throw new Error('Ошибка ' + res.status);
+
+        const user = await res.json();
+        
+        document.getElementById('userName').textContent = user.name || 'Пользователь';
+        document.getElementById('userEmail').textContent = user.email || '';
+        document.getElementById('userBonus').textContent = (user.bonus || 0) + ' ₽';
+        document.getElementById('editName').value = user.name || '';
+        document.getElementById('editPhone').value = user.phone || '';
+
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('main').classList.remove('hidden');
+
+        loadOrders(token);
+
+      } catch (err) {
+        console.error('❌ Error:', err);
+        document.getElementById('loading').innerHTML = '❌ Ошибка загрузки. <a href="login.html" style="color:#58a6ff">Войти снова</a>';
+      }
+    }
+
+    async function loadOrders(token) {
+      try {
+        const res = await fetch(API + '/orders', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (!res.ok) throw new Error('Failed');
+        
+        const orders = await res.json();
+        const list = document.getElementById('ordersList');
+        
+        if (!orders.length) {
+          list.innerHTML = '<div class="empty">У вас пока нет заказов 🛒<br><a href="index.html" style="color:#58a6ff">Перейти к покупкам</a></div>';
+          return;
+        }
+
+        list.innerHTML = orders.map(o => `
+          <div class="order">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:10px">
+              <strong>Заказ #${o.id}</strong>
+              <span class="status status-${o.status}">${getStatus(o.status)}</span>
+            </div>
+            <div style="color:#8b949e;font-size:0.9rem;margin-bottom:10px">
+              📅 ${new Date(o.created_at).toLocaleDateString('ru-RU')}
+            </div>
+            <div style="border-top:1px solid #30363d;padding-top:10px">
+              ${(o.items||[]).map(i => `
+                <div style="display:flex;justify-content:space-between;padding:5px 0">
+                  <span>${i.name}</span>
+                  <span>${i.quantity} шт. × ${i.price} ₽</span>
+                </div>
+              `).join('')}
+            </div>
+            <div style="text-align:right;font-weight:bold;color:#238636;margin-top:10px">
+              Итого: ${o.total} ₽
+            </div>
+            ${o.status === 'pending' ? `
+              <button class="btn btn-success" style="margin-top:15px;width:100%" onclick="payOrder(${o.id})">
+                💳 Оплатить заказ
+              </button>
+            ` : ''}
+          </div>
+        `).join('');
+
+      } catch (err) {
+        console.error('Load orders error:', err);
+        document.getElementById('ordersList').innerHTML = '<div class="empty" style="color:#f85149">Ошибка загрузки заказов</div>';
+      }
+    }
+
+    function getStatus(s) {
+      return { pending:'Новый', processing:'В обработке', shipped:'Отправлен', delivered:'Доставлен', cancelled:'Отменён' }[s] || s;
+    }
+
+    function payOrder(orderId) {
+      window.location.href = `payment.html?order=${orderId}`;
+    }
+
+    function showTab(tab) {
+      ['orders', 'wishlist', 'profile'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+      });
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      
+      if (tab === 'wishlist') loadWishlist();
+    }
+
+    async function loadWishlist() {
+      const token = localStorage.getItem(TOKEN_KEY);
+      try {
+        const res = await fetch(API + '/wishlist', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const items = await res.json();
+        const list = document.getElementById('wishlistList');
+        
+        if (!items.length) {
+          list.innerHTML = '<div class="empty">Список пуст ❤️</div>';
+          return;
+        }
+        
+        list.innerHTML = items.map(p => `
+          <div class="order">
+            <strong>${p.name}</strong><br>
+            <span style="color:#238636;font-weight:bold">${p.price} ₽</span>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('Wishlist error:', err);
+        list.innerHTML = '<div class="empty" style="color:#f85149">Ошибка</div>';
+      }
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const token = localStorage.getItem(TOKEN_KEY);
+      
+      try {
+        await fetch(API + '/auth/me', {
+          method: 'PUT',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: document.getElementById('editName').value,
+            phone: document.getElementById('editPhone').value
+          })
+        });
+        alert('✓ Профиль обновлён');
+        document.getElementById('userName').textContent = document.getElementById('editName').value;
+      } catch (err) {
+        console.error('Save profile error:', err);
+        alert('❌ Ошибка сохранения');
+      }
+    }
+
+    function doLogout() {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem('user');
+      window.location.href = 'index.html';
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

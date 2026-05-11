@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Оплата заказа — Stroganov Play N.N.</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(135deg, #0b0e17 0%, #1a1f2e 100%);
+      color: #f0f6fc;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 600px; margin: 0 auto; }
+    
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 20px 0;
+      margin-bottom: 30px;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #58a6ff, #a371f7);
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .logo i { -webkit-text-fill-color: initial; font-size: 2rem; }
+    
+    /* Payment Card */
+    .payment-card {
+      background: rgba(22,27,34,0.9);
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 20px;
+    }
+    .payment-card h2 {
+      margin-bottom: 20px;
+      color: #58a6ff;
+      font-size: 1.5rem;
+    }
+    
+    /* Order Summary */
+    .order-summary {
+      background: rgba(11,14,23,0.6);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 25px;
+    }
+    .order-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #30363d;
+    }
+    .order-row:last-child { border-bottom: none; font-weight: 700; font-size: 1.2rem; color: #238636; }
+    
+    /* Payment Methods */
+    .payment-methods { display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px; }
+    .payment-method {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 15px 20px;
+      background: rgba(11,14,23,0.6);
+      border: 2px solid #30363d;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .payment-method:hover, .payment-method.selected {
+      border-color: #58a6ff;
+      background: rgba(88,166,255,0.1);
+    }
+    .payment-method i { font-size: 1.8rem; width: 30px; text-align: center; }
+    .payment-method .fa-cc-visa { color: #1a1f71; }
+    .payment-method .fa-cc-mastercard { color: #eb001b; }
+    .payment-method .fa-qrcode { color: #00aa00; }
+    .payment-method .fa-bitcoin { color: #f7931a; }
+    .payment-method .fa-ethereum { color: #627eea; }
+    .payment-method-info { flex: 1; }
+    .payment-method-name { font-weight: 600; margin-bottom: 3px; }
+    .payment-method-desc { font-size: 0.85rem; color: #8b949e; }
+    .payment-method-icon { font-size: 1.5rem; color: #58a6ff; }
+    
+    /* Card Form */
+    .card-form { display: none; margin-top: 20px; }
+    .card-form.active { display: block; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; margin-bottom: 8px; color: #8b949e; font-size: 0.9rem; }
+    .form-group input {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(11,14,23,0.8);
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      color: #f0f6fc;
+      font-size: 1rem;
+    }
+    .form-group input:focus { outline: none; border-color: #58a6ff; }
+    
+    /* SBP Section */
+    .sbp-section { display: none; text-align: center; margin-top: 20px; }
+    .sbp-section.active { display: block; }
+    .qr-code {
+      width: 200px;
+      height: 200px;
+      background: #fff;
+      border-radius: 12px;
+      margin: 20px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: #000;
+    }
+    
+    /* Crypto Section */
+    .crypto-section { display: none; margin-top: 20px; }
+    .crypto-section.active { display: block; }
+    .crypto-address {
+      background: rgba(11,14,23,0.8);
+      padding: 15px;
+      border-radius: 8px;
+      font-family: monospace;
+      word-break: break-all;
+      margin: 15px 0;
+      border: 1px solid #30363d;
+    }
+    .crypto-amount { font-size: 1.5rem; font-weight: 700; color: #f7931a; margin: 10px 0; }
+    
+    /* Pay Button */
+    .pay-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #238636, #2ea043);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 20px;
+    }
+    .pay-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(35,134,54,0.5); }
+    .pay-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    
+    /* Success Message */
+    .success-message {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .success-message.active { display: block; }
+    .success-icon {
+      font-size: 4rem;
+      color: #238636;
+      margin-bottom: 20px;
+      animation: bounce 0.5s ease;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .success-title { font-size: 1.5rem; margin-bottom: 10px; }
+    .success-text { color: #8b949e; margin-bottom: 20px; }
+    .transaction-id {
+      background: rgba(11,14,23,0.6);
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-family: monospace;
+      margin: 10px 0;
+    }
+    
+    /* Merchant Info */
+    .merchant-info {
+      text-align: center;
+      padding: 15px;
+      background: rgba(88,166,255,0.1);
+      border-radius: 10px;
+      margin: 20px 0;
+      border: 1px solid rgba(88,166,255,0.3);
+    }
+    .merchant-name { font-weight: 700; color: #58a6ff; }
+    
+    /* Loading */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 30px;
+    }
+    .loading.active { display: block; }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 4px solid rgba(88,166,255,0.2);
+      border-top-color: #58a6ff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    /* Toast */
+    #toast-container { position: fixed; bottom: 30px; right: 30px; z-index: 9999; }
+    .toast {
+      background: #161b22; border-left: 5px solid #58a6ff;
+      padding: 14px 18px; border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      margin-top: 10px; animation: slideIn 0.3s ease;
+    }
+    .toast.error { border-color: #f85149; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+    
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .payment-card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">
+        <i class="fas fa-gamepad"></i>
+        <span>STROGANOV PLAY N.N.</span>
+      </div>
+      <p style="color: #8b949e; margin-top: 5px">Безопасная оплата</p>
+    </div>
+
+    <!-- Payment Form -->
+    <div id="payment-form" class="payment-card">
+      <h2>💳 Оплата заказа №<span id="order-id">...</span></h2>
+      
+      <!-- Order Summary -->
+      <div class="order-summary">
+        <div class="order-row"><span>Товары</span><span id="order-items-count">0</span></div>
+        <div class="order-row"><span>Доставка</span><span>Бесплатно</span></div>
+        <div class="order-row"><span>Итого</span><span id="order-total">0 ₽</span></div>
+      </div>
+      
+      <!-- Merchant Info -->
+      <div class="merchant-info">
+        <div>🏪 Получатель:</div>
+        <div class="merchant-name">Stroganov Play N.N.</div>
+        <div style="font-size: 0.85rem; color: #8b949e; margin-top: 5px">
+          <i class="fas fa-shield-alt"></i> Платёж защищён
+        </div>
+      </div>
+      
+      <!-- Payment Methods -->
+      <div class="payment-methods">
+        <div class="payment-method selected" onclick="selectMethod('card', this)">
+          <i class="fas fa-credit-card"></i>
+          <div class="payment-method-info">
+            <div class="payment-method-name">Банковская карта</div>
+            <div class="payment-method-desc">Visa, Mastercard, МИР</div>
+          </div>
+          <i class="payment-method-icon fas fa-chevron-right"></i>
+        </div>
+        
+        <div class="payment-method" onclick="selectMethod('sbp', this)">
+          <i class="fas fa-qrcode"></i>
+          <div class="payment-method-info">
+            <div class="payment-method-name">СБП</div>
+            <div class="payment-method-desc">Оплата по QR-коду</div>
+          </div>
+          <i class="payment-method-icon fas fa-chevron-right"></i>
+        </div>
+        
+        <div class="payment-method" onclick="selectMethod('crypto', this)">
+          <i class="fab fa-bitcoin"></i>
+          <div class="payment-method-info">
+            <div class="payment-method-name">Криптовалюта</div>
+            <div class="payment-method-desc">BTC, ETH, USDT</div>
+          </div>
+          <i class="payment-method-icon fas fa-chevron-right"></i>
+        </div>
+      </div>
+      
+      <!-- Card Form -->
+      <div id="card-form" class="card-form active">
+        <div class="form-group">
+          <label>Номер карты</label>
+          <input type="text" id="card-number" placeholder="0000 0000 0000 0000" maxlength="19">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Срок</label>
+            <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5">
+          </div>
+          <div class="form-group">
+            <label>CVV</label>
+            <input type="text" id="card-cvv" placeholder="123" maxlength="3">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Имя держателя</label>
+          <input type="text" id="card-name" placeholder="IVAN IVANOV">
+        </div>
+      </div>
+      
+      <!-- SBP Section -->
+      <div id="sbp-section" class="sbp-section">
+        <p style="color: #8b949e; margin-bottom: 15px">Отсканируйте QR-код в приложении вашего банка:</p>
+        <div class="qr-code">
+          <i class="fas fa-qrcode"></i>
+        </div>
+        <p style="font-size: 0.9rem; color: #8b949e">
+          Или перейдите по ссылке:<br>
+          <a href="#" id="sbp-link" style="color: #58a6ff; word-break: break-all">https://sbp.stroganov-play.ru/pay/...</a>
+        </p>
+      </div>
+      
+      <!-- Crypto Section -->
+      <div id="crypto-section" class="crypto-section">
+        <p style="color: #8b949e; margin-bottom: 10px">Отправьте криптовалюту на адрес:</p>
+        <div class="crypto-address" id="crypto-address">bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh</div>
+        <p style="color: #8b949e; margin: 10px 0">Сумма к оплате:</p>
+        <div class="crypto-amount" id="crypto-amount">0.000000 BTC</div>
+        <p style="font-size: 0.85rem; color: #8b949e">
+          <i class="fas fa-info-circle"></i> Сеть: Bitcoin (BTC)
+        </p>
+      </div>
+      
+      <!-- Pay Button -->
+      <button class="pay-btn" id="pay-btn" onclick="processPayment()">
+        💰 Оплатить <span id="pay-amount">0 ₽</span>
+      </button>
+    </div>
+    
+    <!-- Loading -->
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <p>Обработка платежа...</p>
+    </div>
+    
+    <!-- Success -->
+    <div id="success" class="success-message">
+      <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+      <h3 class="success-title">✅ Оплата успешна!</h3>
+      <p class="success-text">Спасибо за покупку в Stroganov Play N.N.</p>
+      
+      <div class="order-summary">
+        <div class="order-row"><span>Заказ №</span><span id="success-order-id">...</span></div>
+        <div class="order-row"><span>Сумма</span><span id="success-amount">0 ₽</span></div>
+        <div class="order-row"><span>Способ</span><span id="success-method">...</span></div>
+        <div class="order-row"><span>Транзакция</span><span id="success-txn" class="transaction-id">...</span></div>
+      </div>
+      
+      <p style="color: #238636; font-weight: 600; margin: 20px 0">
+        🎁 Вам начислено <span id="success-bonus">0</span> бонусов!
+      </p>
+      
+      <a href="cabinet.html" class="pay-btn" style="text-decoration: none; display: inline-block">
+        📦 Мои заказы
+      </a>
+    </div>
+  </div>
+  
+  <div id="toast-container"></div>
+  
+  <script>
+    const API = 'http://localhost:3000/api';
+    const token = localStorage.getItem('token');
+    let selectedMethod = 'card';
+    let orderData = null;
+    
+    // Check auth and load order
+    async function init() {
+      if (!token) {
+        toast('Требуется вход', 'error');
+        setTimeout(() => window.location.href = 'login.html', 1000);
+        return;
+      }
+      
+      // Get order ID from URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const orderId = urlParams.get('order');
+      
+      if (!orderId) {
+        toast('Заказ не указан', 'error');
+        setTimeout(() => window.location.href = 'cabinet.html', 1000);
+        return;
+      }
+      
+      try {
+        // Load order details
+        const res = await fetch(`${API}/orders`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const orders = await res.json();
+        const order = orders.find(o => o.id == orderId);
+        
+        if (!order) {
+          toast('Заказ не найден', 'error');
+          setTimeout(() => window.location.href = 'cabinet.html', 1000);
+          return;
+        }
+        
+        orderData = order;
+        document.getElementById('order-id').textContent = order.id;
+        document.getElementById('order-items-count').textContent = order.items?.length || 0;
+        document.getElementById('order-total').textContent = fmt(order.total);
+        document.getElementById('pay-amount').textContent = fmt(order.total);
+        document.getElementById('success-order-id').textContent = order.id;
+        document.getElementById('success-amount').textContent = fmt(order.total);
+        
+      } catch (err) {
+        console.error('Load order error:', err);
+        toast('Ошибка загрузки заказа', 'error');
+      }
+    }
+    
+    function fmt(p) { return new Intl.NumberFormat('ru-RU').format(p) + ' ₽'; }
+    
+    function toast(msg, type = 'success') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'}"></i> ${msg}`;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+    
+    function selectMethod(method, el) {
+      selectedMethod = method;
+      document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+      el.classList.add('selected');
+      
+      // Show/hide forms
+      document.getElementById('card-form').classList.toggle('active', method === 'card');
+      document.getElementById('sbp-section').classList.toggle('active', method === 'sbp');
+      document.getElementById('crypto-section').classList.toggle('active', method === 'crypto');
+      
+      // Update button text
+      const btn = document.getElementById('pay-btn');
+      if (method === 'sbp') btn.innerHTML = '📱 Оплатить через СБП';
+      else if (method === 'crypto') btn.innerHTML = '₿ Оплатить криптой';
+      else btn.innerHTML = `💰 Оплатить ${fmt(orderData?.total || 0)}`;
+    }
+    
+    async function processPayment() {
+      if (!orderData) return;
+      
+      const btn = document.getElementById('pay-btn');
+      const loading = document.getElementById('loading');
+      const form = document.getElementById('payment-form');
+      const success = document.getElementById('success');
+      
+      btn.disabled = true;
+      loading.classList.add('active');
+      form.style.display = 'none';
+      
+      try {
+        const paymentData = {
+          orderId: orderData.id,
+          amount: orderData.total,
+          method: selectedMethod
+        };
+        
+        // Add card data if selected
+        if (selectedMethod === 'card') {
+          paymentData.cardData = {
+            number: document.getElementById('card-number').value.replace(/\s/g, ''),
+            expiry: document.getElementById('card-expiry').value,
+            cvv: document.getElementById('card-cvv').value,
+            name: document.getElementById('card-name').value.toUpperCase()
+          };
+        }
+        
+        // Add crypto address if selected
+        if (selectedMethod === 'crypto') {
+          paymentData.cryptoAddress = document.getElementById('crypto-address').textContent;
+        }
+        
+        // Send payment request
+        const res = await fetch(`${API}/payment/create`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(paymentData)
+        });
+        
+        const result = await res.json();
+        
+        if (res.ok) {
+          // Show success
+          document.getElementById('success-method').textContent = {
+            card: 'Банковская карта',
+            sbp: 'СБП',
+            crypto: 'Криптовалюта'
+          }[selectedMethod];
+          document.getElementById('success-txn').textContent = result.payment.transactionId;
+          document.getElementById('success-bonus').textContent = result.bonusEarned;
+          
+          loading.classList.remove('active');
+          success.classList.add('active');
+          
+          // Clear cart
+          localStorage.removeItem('cart');
+          
+        } else {
+          throw new Error(result.error || 'Ошибка платежа');
+        }
+        
+      } catch (err) {
+        console.error('Payment error:', err);
+        toast('❌ ' + err.message, 'error');
+        loading.classList.remove('active');
+        form.style.display = 'block';
+        btn.disabled = false;
+      }
+    }
+    
+    // Format card number with spaces
+    document.getElementById('card-number')?.addEventListener('input', function(e) {
+      let value = e.target.value.replace(/\D/g, '').slice(0, 16);
+      e.target.value = value.replace(/(.{4})/g, '$1 ').trim();
+    });
+    
+    // Format expiry date
+    document.getElementById('card-expiry')?.addEventListener('input', function(e) {
+      let value = e.target.value.replace(/\D/g, '').slice(0, 4);
+      if (value.length >= 2) {
+        e.target.value = value.slice(0, 2) + '/' + value.slice(2);
+      } else {
+        e.target.value = value;
+      }
+    });
+    
+    // Only numbers for CVV
+    document.getElementById('card-cvv')?.addEventListener('input', function(e) {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3);
+    });
+    
+    // Init
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
